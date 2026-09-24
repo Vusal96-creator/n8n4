@@ -1,28 +1,49 @@
-name: Deploy to Server
+name: Deploy to Droplet
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # Serverdə mövcud repository-ni yeniləyib docker compose-u yenidən qaldırır
-      - name: Deploy over SSH
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.0
         with:
-          host: ${{ secrets.DO_HOST }}
-          username: ${{ secrets.DO_USERNAME }}
-          password: ${{ secrets.DO_PASSWORD }}
-          command_timeout: 30m
+          host: ${{ secrets.DROPLET_HOST }}
+          username: root
+          password: ${{ secrets.DROPLET_PASSWORD }}
           script: |
-            cd /root/self-hosted-ai-starter-kit
+            cd /opt/self-hosted-ai-starter-kit
             git pull origin main
-            docker compose pull
             docker compose up -d --build
-            docker image prune -f
+            docker image prune -f#name: Deploy to Server
+            
+#
+#on:
+#  push:
+#    branches: [main]
+#  workflow_dispatch:
+#
+#jobs:
+#  deploy:
+#    runs-on: ubuntu-latest
+#    steps:
+#      - name: Checkout repository
+#        uses: actions/checkout@v4
+#
+#      # Serverdə mövcud repository-ni yeniləyib docker compose-u yenidən qaldırır
+#      - name: Deploy over SSH
+#        uses: appleboy/ssh-action@v1.0.3
+#        with:
+#          host: ${{ secrets.DO_HOST }}
+#          username: ${{ secrets.DO_USERNAME }}
+#          password: ${{ secrets.DO_PASSWORD }}
+#          command_timeout: 30m
+#          script: |
+#            cd /root/self-hosted-ai-starter-kit
+#            git pull origin main
+#            docker compose pull
+#            docker compose up -d --build
+#            docker image prune -f
